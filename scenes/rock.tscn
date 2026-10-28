@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3 uid="uid://snow_rock_prop_01"]
+
+[ext_resource type="Texture2D" uid="uid://ck8y6m1k2l3s" path="res://assets/Tiles/tile_0057.png" id="1_tex"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_col"]
+radius = 20.0
+
+[node name="Rock" type="StaticBody2D"]
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(4, 4)
+texture = ExtResource("1_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_col")

@@ -1,0 +1,283 @@
+[gd_scene load_steps=8 format=3 uid="uid://snow_map_scene_01"]
+
+[ext_resource type="Texture2D" uid="uid://ck8y6m1k2l3t" path="res://assets/Tiles/tile_0003.png" id="1_track"]
+[ext_resource type="PackedScene" uid="uid://snow_flag_prop_01" path="res://scenes/flag.tscn" id="2_flag"]
+[ext_resource type="PackedScene" uid="uid://snow_rock_prop_01" path="res://scenes/rock.tscn" id="3_rock"]
+[ext_resource type="PackedScene" uid="uid://snow_tree_prop_01" path="res://scenes/snow_tree.tscn" id="4_tree"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_horiz"]
+size = Vector2(2440, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vert"]
+size = Vector2(40, 1640)
+
+[node name="Map" type="Node2D"]
+
+[node name="SnowGround" type="ColorRect" parent="."]
+offset_right = 2400.0
+offset_bottom = 1600.0
+color = Color(0.92, 0.95, 0.97, 1)
+
+[node name="SkiTracks" type="Node2D" parent="."]
+
+[node name="Track_0" type="Sprite2D" parent="SkiTracks"]
+position = Vector2(500, 520)
+scale = Vector2(4, 4)
+texture = ExtResource("1_track")
+
+[node name="Track_1" type="Sprite2D" parent="SkiTracks"]
+position = Vector2(700, 620)
+scale = Vector2(4, 4)
+texture = ExtResource("1_track")
+
+[node name="Track_2" type="Sprite2D" parent="SkiTracks"]
+position = Vector2(900, 720)
+scale = Vector2(4, 4)
+texture = ExtResource("1_track")
+
+[node name="Track_3" type="Sprite2D" parent="SkiTracks"]
+position = Vector2(1100, 820)
+scale = Vector2(4, 4)
+texture = ExtResource("1_track")
+
+[node name="Track_4" type="Sprite2D" parent="SkiTracks"]
+position = Vector2(1300, 920)
+scale = Vector2(4, 4)
+texture = ExtResource("1_track")
+
+[node name="Track_5" type="Sprite2D" parent="SkiTracks"]
+position = Vector2(1500, 820)
+scale = Vector2(4, 4)
+texture = ExtResource("1_track")
+
+[node name="Track_6" type="Sprite2D" parent="SkiTracks"]
+position = Vector2(1700, 720)
+scale = Vector2(4, 4)
+texture = ExtResource("1_track")
+
+[node name="Track_7" type="Sprite2D" parent="SkiTracks"]
+position = Vector2(1900, 620)
+scale = Vector2(4, 4)
+texture = ExtResource("1_track")
+
+[node name="Track_8" type="Sprite2D" parent="SkiTracks"]
+position = Vector2(800, 1050)
+scale = Vector2(4, 4)
+texture = ExtResource("1_track")
+
+[node name="Track_9" type="Sprite2D" parent="SkiTracks"]
+position = Vector2(1200, 1050)
+scale = Vector2(4, 4)
+texture = ExtResource("1_track")
+
+[node name="Track_10" type="Sprite2D" parent="SkiTracks"]
+position = Vector2(1600, 1050)
+scale = Vector2(4, 4)
+texture = ExtResource("1_track")
+
+[node name="Flags" type="Node2D" parent="."]
+
+[node name="Flag_0" parent="Flags" instance=ExtResource("2_flag")]
+position = Vector2(1100, 260)
+
+[node name="Flag_1" parent="Flags" instance=ExtResource("2_flag")]
+position = Vector2(1300, 260)
+
+[node name="Flag_2" parent="Flags" instance=ExtResource("2_flag")]
+position = Vector2(1150, 220)
+
+[node name="Flag_3" parent="Flags" instance=ExtResource("2_flag")]
+position = Vector2(1250, 220)
+
+[node name="Flag_4" parent="Flags" instance=ExtResource("2_flag")]
+position = Vector2(450, 400)
+
+[node name="Flag_5" parent="Flags" instance=ExtResource("2_flag")]
+position = Vector2(850, 600)
+
+[node name="Flag_6" parent="Flags" instance=ExtResource("2_flag")]
+position = Vector2(1500, 500)
+
+[node name="Flag_7" parent="Flags" instance=ExtResource("2_flag")]
+position = Vector2(1750, 800)
+
+[node name="Flag_8" parent="Flags" instance=ExtResource("2_flag")]
+position = Vector2(600, 1100)
+
+[node name="Flag_9" parent="Flags" instance=ExtResource("2_flag")]
+position = Vector2(1350, 1250)
+
+[node name="Rocks" type="Node2D" parent="."]
+
+[node name="Rock_0" parent="Rocks" instance=ExtResource("3_rock")]
+position = Vector2(380, 280)
+
+[node name="Rock_1" parent="Rocks" instance=ExtResource("3_rock")]
+position = Vector2(880, 320)
+
+[node name="Rock_2" parent="Rocks" instance=ExtResource("3_rock")]
+position = Vector2(1480, 250)
+
+[node name="Rock_3" parent="Rocks" instance=ExtResource("3_rock")]
+position = Vector2(1820, 450)
+
+[node name="Rock_4" parent="Rocks" instance=ExtResource("3_rock")]
+position = Vector2(420, 750)
+
+[node name="Rock_5" parent="Rocks" instance=ExtResource("3_rock")]
+position = Vector2(1280, 780)
+
+[node name="Rock_6" parent="Rocks" instance=ExtResource("3_rock")]
+position = Vector2(1720, 950)
+
+[node name="Rock_7" parent="Rocks" instance=ExtResource("3_rock")]
+position = Vector2(620, 1350)
+
+[node name="Rock_8" parent="Rocks" instance=ExtResource("3_rock")]
+position = Vector2(1150, 1420)
+
+[node name="Rock_9" parent="Rocks" instance=ExtResource("3_rock")]
+position = Vector2(1980, 1350)
+
+[node name="Trees" type="Node2D" parent="."]
+
+[node name="Tree_0" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(250, 220)
+
+[node name="Tree_1" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(520, 180)
+
+[node name="Tree_2" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(800, 250)
+
+[node name="Tree_3" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(1600, 220)
+
+[node name="Tree_4" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(1950, 260)
+
+[node name="Tree_5" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(2200, 200)
+
+[node name="Tree_6" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(280, 600)
+
+[node name="Tree_7" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(750, 700)
+
+[node name="Tree_8" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(1100, 650)
+
+[node name="Tree_9" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(1650, 720)
+
+[node name="Tree_10" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(2100, 680)
+
+[node name="Tree_11" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(220, 1050)
+
+[node name="Tree_12" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(550, 1150)
+
+[node name="Tree_13" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(1050, 1100)
+
+[node name="Tree_14" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(1450, 1180)
+
+[node name="Tree_15" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(1900, 1120)
+
+[node name="Tree_16" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(2250, 1050)
+
+[node name="Tree_17" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(480, 1450)
+
+[node name="Tree_18" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(920, 1480)
+
+[node name="Tree_19" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(1380, 1450)
+
+[node name="Tree_20" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(1800, 1420)
+
+[node name="Tree_21" parent="Trees" instance=ExtResource("4_tree")]
+position = Vector2(2150, 1460)
+
+[node name="Borders" type="StaticBody2D" parent="."]
+collision_layer = 4
+collision_mask = 3
+
+[node name="BorderTop" type="CollisionShape2D" parent="Borders"]
+position = Vector2(1200, -20)
+shape = SubResource("RectangleShape2D_horiz")
+
+[node name="BorderBottom" type="CollisionShape2D" parent="Borders"]
+position = Vector2(1200, 1620)
+shape = SubResource("RectangleShape2D_horiz")
+
+[node name="BorderLeft" type="CollisionShape2D" parent="Borders"]
+position = Vector2(-20, 800)
+shape = SubResource("RectangleShape2D_vert")
+
+[node name="BorderRight" type="CollisionShape2D" parent="Borders"]
+position = Vector2(2420, 800)
+shape = SubResource("RectangleShape2D_vert")
+
+[node name="SpawnPoints" type="Node2D" parent="."]
+
+[node name="PlayerSpawn" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(1200, 600)
+
+[node name="ChestSpawn" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(1200, 290)
+
+[node name="SlimeSpawns" type="Node2D" parent="SpawnPoints"]
+
+[node name="Spawn_1" type="Marker2D" parent="SpawnPoints/SlimeSpawns"]
+position = Vector2(380, 420)
+
+[node name="Spawn_2" type="Marker2D" parent="SpawnPoints/SlimeSpawns"]
+position = Vector2(650, 350)
+
+[node name="Spawn_3" type="Marker2D" parent="SpawnPoints/SlimeSpawns"]
+position = Vector2(920, 480)
+
+[node name="Spawn_4" type="Marker2D" parent="SpawnPoints/SlimeSpawns"]
+position = Vector2(1450, 420)
+
+[node name="Spawn_5" type="Marker2D" parent="SpawnPoints/SlimeSpawns"]
+position = Vector2(1750, 380)
+
+[node name="Spawn_6" type="Marker2D" parent="SpawnPoints/SlimeSpawns"]
+position = Vector2(320, 820)
+
+[node name="Spawn_7" type="Marker2D" parent="SpawnPoints/SlimeSpawns"]
+position = Vector2(600, 950)
+
+[node name="Spawn_8" type="Marker2D" parent="SpawnPoints/SlimeSpawns"]
+position = Vector2(950, 850)
+
+[node name="Spawn_9" type="Marker2D" parent="SpawnPoints/SlimeSpawns"]
+position = Vector2(1400, 920)
+
+[node name="Spawn_10" type="Marker2D" parent="SpawnPoints/SlimeSpawns"]
+position = Vector2(1850, 880)
+
+[node name="Spawn_11" type="Marker2D" parent="SpawnPoints/SlimeSpawns"]
+position = Vector2(420, 1300)
+
+[node name="Spawn_12" type="Marker2D" parent="SpawnPoints/SlimeSpawns"]
+position = Vector2(780, 1250)
+
+[node name="Spawn_13" type="Marker2D" parent="SpawnPoints/SlimeSpawns"]
+position = Vector2(1200, 1350)
+
+[node name="Spawn_14" type="Marker2D" parent="SpawnPoints/SlimeSpawns"]
+position = Vector2(1600, 1280)
+
+[node name="Spawn_15" type="Marker2D" parent="SpawnPoints/SlimeSpawns"]
+position = Vector2(2050, 1220)

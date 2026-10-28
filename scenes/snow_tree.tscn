@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3 uid="uid://snow_tree_prop_01"]
+
+[ext_resource type="Texture2D" uid="uid://ck8y6m1k2l3r" path="res://assets/Tiles/tile_0030.png" id="1_tex"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_trunk"]
+radius = 18.0
+
+[node name="SnowTree" type="StaticBody2D"]
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("1_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 22)
+shape = SubResource("CircleShape2D_trunk")
