@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://bohe5hj3netyj"]
+
+[ext_resource type="Texture2D" uid="uid://cq548jj61lk1w" path="res://assets/Tiles/tile_0078.png" id="1_371uh"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_htemk"]
+
+[node name="slime" type="CharacterBody2D" unique_id=1474836419]
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=144569322]
+texture = ExtResource("1_371uh")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=872746302]
+shape = SubResource("CapsuleShape2D_htemk")

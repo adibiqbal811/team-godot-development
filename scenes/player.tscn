@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://daa25s5hdyw6c"]
+
+[ext_resource type="Texture2D" uid="uid://ckp8hjw1r36ua" path="res://assets/Tiles/tile_0082.png" id="1_3vyb7"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_htemk"]
+radius = 7.75
+height = 22.0
+
+[node name="player" type="CharacterBody2D" unique_id=322743167]
+scale = Vector2(4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1009764626]
+texture = ExtResource("1_3vyb7")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2015174036]
+shape = SubResource("CapsuleShape2D_htemk")
