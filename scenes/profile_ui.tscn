@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://ggwgun23qyow"]
+
+[ext_resource type="Texture2D" uid="uid://ce6rr4y4o6nlc" path="res://assets/ui/card_manager.jpeg" id="1_akyk5"]
+[ext_resource type="Texture2D" uid="uid://djmk31mguwefh" path="res://assets/ui/card_progammer.jpeg" id="2_nr0pa"]
+[ext_resource type="Texture2D" uid="uid://cbyb04x5gnhei" path="res://assets/ui/card_artist.jpeg" id="3_phf2a"]
+
+[node name="ProfileUI" type="Control" unique_id=30316338]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=599366284]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="HBoxContainer" unique_id=1451368209]
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("1_akyk5")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TextureRect2" type="TextureRect" parent="HBoxContainer" unique_id=229537824]
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("2_nr0pa")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TextureRect3" type="TextureRect" parent="HBoxContainer" unique_id=2125983647]
+layout_mode = 2
+size_flags_horizontal = 3
+texture = ExtResource("3_phf2a")
+expand_mode = 1
+stretch_mode = 5
