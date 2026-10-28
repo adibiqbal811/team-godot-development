@@ -1,0 +1,184 @@
+[gd_scene load_steps=12 format=3 uid="uid://standalone_game_scene_01"]
+
+[ext_resource type="Texture2D" uid="uid://heart_icon_tex_01" path="res://assets/Tiles/heart.png" id="1_heart"]
+[ext_resource type="Texture2D" uid="uid://ckp8hjw1r36ua" path="res://assets/Tiles/tile_0082.png" id="2_player_tex"]
+[ext_resource type="Texture2D" uid="uid://cq548jj61lk1w" path="res://assets/Tiles/tile_0078.png" id="3_slime_tex"]
+[ext_resource type="AudioStream" uid="uid://bgm_loop_audio_01" path="res://assets/audio/background_music.wav" id="4_bgm"]
+[ext_resource type="AudioStream" uid="uid://pickup_audio_sfx_01" path="res://assets/audio/health_pickup.wav" id="5_pickup_sfx"]
+
+[sub_resource type="GDScript" id="GDScript_main"]
+script/source = "extends Node2D\n\n@onready var player: Player = $Player\n@onready var health_label: Label = $UI/HealthContainer/HealthLabel\n@onready var health_bar: ProgressBar = $UI/HealthContainer/HealthProgressBar\n@onready var music: AudioStreamPlayer = $Music\n\nfunc _ready() -> void:\n	if player:\n		player.health_changed.connect(_on_player_health_changed)\n		_on_player_health_changed(player.health, player.max_health)\n\nfunc _unhandled_input(event: InputEvent) -> void:\n	# Test attack on Space bar or left mouse click to kill/damage nearby slimes\n	if event.is_action_pressed(\"ui_accept\") or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed):\n		_perform_attack()\n\nfunc _perform_attack() -> void:\n	if not is_instance_valid(player):\n		return\n		\n	var enemies = get_tree().get_nodes_in_group(\"enemies\")\n	for enemy in enemies:\n		if is_instance_valid(enemy) and not enemy.is_dead:\n			var dist = player.global_position.distance_to(enemy.global_position)\n			if dist < 120.0:\n				enemy.take_damage(20)\n\nfunc _on_player_health_changed(current_health: int, max_health: int) -> void:\n	if health_label:\n		health_label.text = \"HP: %d / %d\" % [current_health, max_health]\n	if health_bar:\n		health_bar.max_value = max_health\n		health_bar.value = current_health\n"
+
+[sub_resource type="GDScript" id="GDScript_player"]
+script/source = "extends CharacterBody2D\nclass_name Player\n\nsignal health_changed(current_health: int, max_health: int)\nsignal health_updated(current_health: int)\nsignal player_died()\n\n@export var max_health: int = 100\n@export var health: int = 100\n@export var speed: float = 200.0\n\n@onready var sprite_2d: Sprite2D = $Sprite2D\n\nfunc _ready() -> void:\n	add_to_group(\"player\")\n	# Emit initial health values on startup\n	health_changed.emit(health, max_health)\n	health_updated.emit(health)\n\nfunc _physics_process(_delta: float) -> void:\n	# 2D Top-down movement\n	var input_vector: Vector2 = Input.get_vector(\"ui_left\", \"ui_right\", \"ui_up\", \"ui_down\")\n	velocity = input_vector * speed\n	move_and_slide()\n	\n	# Visual sprite orientation\n	if sprite_2d:\n		if velocity.x < -0.1:\n			sprite_2d.flip_h = true\n		elif velocity.x > 0.1:\n			sprite_2d.flip_h = false\n\n## Heals the player by the specified amount and caps health to max_health\nfunc heal(amount: int) -> void:\n	health += amount\n	if health >= max_health:\n		health = max_health\n	\n	# Emit health update signals so UI/hearts display updates\n	health_changed.emit(health, max_health)\n	health_updated.emit(health)\n\n## Applies damage to the player\nfunc take_damage(amount: int) -> void:\n	if health <= 0:\n		return\n		\n	health -= amount\n	if health < 0:\n		health = 0\n		\n	health_changed.emit(health, max_health)\n	health_updated.emit(health)\n	\n	# Visual damage flash effect\n	if sprite_2d:\n		sprite_2d.modulate = Color(1.0, 0.3, 0.3, 1.0)\n		var tween = create_tween()\n		tween.tween_property(sprite_2d, \"modulate\", Color.WHITE, 0.2)\n		\n	if health <= 0:\n		die()\n\nfunc die() -> void:\n	player_died.emit()\n"
+
+[sub_resource type="GDScript" id="GDScript_slime"]
+script/source = "extends CharacterBody2D\nclass_name Slime\n\nsignal enemy_died(enemy: Slime)\n\n@export_range(0.0, 1.0) var drop_chance: float = 0.5\n@export var health_pickup_scene: PackedScene = preload(\"res://scenes/HealthPickup.tscn\")\n\n@export var max_health: int = 30\n@export var health: int = 30\n@export var speed: float = 60.0\n@export var attack_damage: int = 15\n@export var attack_cooldown: float = 1.0\n\n@onready var sprite_2d: Sprite2D = $Sprite2D\n@onready var collision_shape_2d: CollisionShape2D = $CollisionShape2D\n@onready var hitbox: Area2D = get_node_or_null(\"Hitbox\")\n@onready var hitbox_collision: CollisionShape2D = get_node_or_null(\"Hitbox/CollisionShape2D\")\n\nvar is_dead: bool = false\nvar _can_attack: bool = true\nvar _player_target: Node2D = null\nvar _wander_direction: Vector2 = Vector2.ZERO\nvar _wander_timer: float = 0.0\n\nfunc _ready() -> void:\n	add_to_group(\"enemies\")\n	_pick_wander_direction()\n\nfunc _physics_process(delta: float) -> void:\n	if is_dead:\n		return\n		\n	# Find player if not cached or valid\n	if not is_instance_valid(_player_target):\n		_player_target = get_tree().get_first_node_in_group(\"player\")\n	\n	# Movement: wander or chase player when in range\n	var move_dir = Vector2.ZERO\n	if is_instance_valid(_player_target):\n		var dist = global_position.distance_to(_player_target.global_position)\n		if dist < 250.0:\n			move_dir = (_player_target.global_position - global_position).normalized()\n		else:\n			move_dir = _get_wander_direction(delta)\n	else:\n		move_dir = _get_wander_direction(delta)\n		\n	velocity = move_dir * speed\n	move_and_slide()\n	\n	if sprite_2d and move_dir.x != 0:\n		sprite_2d.flip_h = move_dir.x < 0\n\nfunc _get_wander_direction(delta: float) -> Vector2:\n	_wander_timer -= delta\n	if _wander_timer <= 0.0:\n		_pick_wander_direction()\n	return _wander_direction\n\nfunc _pick_wander_direction() -> void:\n	_wander_timer = randf_range(1.5, 3.5)\n	if randf() < 0.4:\n		_wander_direction = Vector2.ZERO\n	else:\n		_wander_direction = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)).normalized()\n\n## Instantiates and spawns a health pickup in the items container node\nfunc drop_item() -> void:\n	if not health_pickup_scene:\n		return\n		\n	var drop = health_pickup_scene.instantiate()\n	drop.position = global_position\n	\n	# Access the main level's items container node (by traversing parent nodes or using a group reference)\n	var items_node: Node = get_tree().get_first_node_in_group(\"items\")\n	if not items_node and get_parent():\n		items_node = get_parent().get_node_or_null(\"Items\")\n	if not items_node:\n		items_node = get_parent()\n		\n	if items_node:\n		items_node.call_deferred(\"add_child\", drop)\n\n## Handles slime death, item drop calculation, and collision disabling\nfunc die() -> void:\n	if is_dead:\n		return\n	is_dead = true\n	enemy_died.emit(self)\n	\n	# Ensure the enemy's hitbox collision is also deferred-disabled upon death\n	if collision_shape_2d:\n		collision_shape_2d.set_deferred(\"disabled\", true)\n	if hitbox_collision:\n		hitbox_collision.set_deferred(\"disabled\", true)\n	if hitbox:\n		hitbox.set_deferred(\"monitoring\", false)\n		hitbox.set_deferred(\"monitorable\", false)\n		\n	# Inside the slime's die() function, generate a random float (randf()).\n	# If randf() <= drop_chance, call drop_item().\n	if randf() <= drop_chance:\n		drop_item()\n		\n	# Death visual animation before removal\n	if sprite_2d:\n		var tween = create_tween()\n		tween.tween_property(sprite_2d, \"modulate:a\", 0.0, 0.2)\n		tween.tween_property(sprite_2d, \"scale\", sprite_2d.scale * 1.3, 0.2)\n		await tween.finished\n		\n	queue_free()\n\n## Takes damage and triggers die() if health depletes\nfunc take_damage(amount: int) -> void:\n	if is_dead:\n		return\n	health -= amount\n	\n	if sprite_2d:\n		sprite_2d.modulate = Color(1.0, 0.3, 0.3, 1.0)\n		var tween = create_tween()\n		tween.tween_property(sprite_2d, \"modulate\", Color.WHITE, 0.15)\n		\n	if health <= 0:\n		die()\n\n## Called when player enters slime's hitbox\nfunc _on_hitbox_body_entered(body: Node2D) -> void:\n	if is_dead or not _can_attack:\n		return\n	if body.is_in_group(\"player\") or body.has_method(\"take_damage\"):\n		_deal_damage_to_player(body)\n\nfunc _deal_damage_to_player(player_body: Node2D) -> void:\n	if not _can_attack or is_dead:\n		return\n	if player_body.has_method(\"take_damage\"):\n		player_body.take_damage(attack_damage)\n		_can_attack = false\n		get_tree().create_timer(attack_cooldown).timeout.connect(func(): _can_attack = true)\n"
+
+[sub_resource type="GDScript" id="GDScript_pickup"]
+script/source = "extends Area2D\n\nconst health_effect: int = 20\n\n@onready var sprite_2d: Sprite2D = $Sprite2D\n@onready var collision_shape_2d: CollisionShape2D = $CollisionShape2D\n@onready var collected_sound: AudioStreamPlayer2D = $CollectedSound\n\nvar _is_collected: bool = false\n\nfunc _ready() -> void:\n	if not body_entered.is_connected(_on_body_entered):\n		body_entered.connect(_on_body_entered)\n\nfunc _on_body_entered(body: Node2D) -> void:\n	if _is_collected:\n		return\n	\n	# Check if the colliding body is the player\n	if body.is_in_group(\"player\") or body.name.to_lower() == \"player\" or body.has_method(\"heal\"):\n		_is_collected = true\n		\n		# 1. Call the player's heal(health_effect) function\n		if body.has_method(\"heal\"):\n			body.heal(health_effect)\n		\n		# 2. Disable the collision shape safely to prevent multi-collection\n		collision_shape_2d.set_deferred(\"disabled\", true)\n		\n		# 3. Hide the sprite\n		sprite_2d.visible = false\n		\n		# 4. Play the collection sound effect\n		if collected_sound and collected_sound.stream:\n			collected_sound.play()\n			# 5. Wait for the sound to finish before queue_free()\n			await collected_sound.finished\n		\n		queue_free()\n"
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_player"]
+radius = 7.75
+height = 22.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_slime"]
+radius = 7.0
+height = 14.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hitbox"]
+radius = 8.5
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pickup"]
+size = Vector2(48, 48)
+
+[node name="Main" type="Node2D"]
+script = SubResource("GDScript_main")
+
+[node name="Ground" type="ColorRect" parent="."]
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0.18, 0.22, 0.25, 1)
+
+[node name="Items" type="Node2D" parent="." groups=["items"]]
+
+[node name="SampleHealthPickup" type="Area2D" parent="Items"]
+position = Vector2(400, 200)
+collision_layer = 4
+collision_mask = 3
+script = SubResource("GDScript_pickup")
+
+[node name="Sprite2D" type="Sprite2D" parent="Items/SampleHealthPickup"]
+scale = Vector2(4, 4)
+texture = ExtResource("1_heart")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Items/SampleHealthPickup"]
+shape = SubResource("RectangleShape2D_pickup")
+
+[node name="CollectedSound" type="AudioStreamPlayer2D" parent="Items/SampleHealthPickup"]
+stream = ExtResource("5_pickup_sfx")
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Slime1" type="CharacterBody2D" parent="Enemies" groups=["enemies"]]
+position = Vector2(500, 250)
+collision_layer = 2
+collision_mask = 7
+scale = Vector2(4, 4)
+script = SubResource("GDScript_slime")
+
+[node name="Sprite2D" type="Sprite2D" parent="Enemies/Slime1"]
+texture = ExtResource("3_slime_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Enemies/Slime1"]
+shape = SubResource("CapsuleShape2D_slime")
+
+[node name="Hitbox" type="Area2D" parent="Enemies/Slime1"]
+collision_layer = 2
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Enemies/Slime1/Hitbox"]
+shape = SubResource("CircleShape2D_hitbox")
+
+[node name="Slime2" type="CharacterBody2D" parent="Enemies" groups=["enemies"]]
+position = Vector2(650, 400)
+collision_layer = 2
+collision_mask = 7
+scale = Vector2(4, 4)
+script = SubResource("GDScript_slime")
+
+[node name="Sprite2D" type="Sprite2D" parent="Enemies/Slime2"]
+texture = ExtResource("3_slime_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Enemies/Slime2"]
+shape = SubResource("CapsuleShape2D_slime")
+
+[node name="Hitbox" type="Area2D" parent="Enemies/Slime2"]
+collision_layer = 2
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Enemies/Slime2/Hitbox"]
+shape = SubResource("CircleShape2D_hitbox")
+
+[node name="Slime3" type="CharacterBody2D" parent="Enemies" groups=["enemies"]]
+position = Vector2(800, 200)
+collision_layer = 2
+collision_mask = 7
+scale = Vector2(4, 4)
+script = SubResource("GDScript_slime")
+
+[node name="Sprite2D" type="Sprite2D" parent="Enemies/Slime3"]
+texture = ExtResource("3_slime_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Enemies/Slime3"]
+shape = SubResource("CapsuleShape2D_slime")
+
+[node name="Hitbox" type="Area2D" parent="Enemies/Slime3"]
+collision_layer = 2
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Enemies/Slime3/Hitbox"]
+shape = SubResource("CircleShape2D_hitbox")
+
+[node name="Player" type="CharacterBody2D" parent="." groups=["player"]]
+position = Vector2(250, 320)
+collision_mask = 7
+scale = Vector2(4, 4)
+script = SubResource("GDScript_player")
+
+[node name="Sprite2D" type="Sprite2D" parent="Player"]
+texture = ExtResource("2_player_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+shape = SubResource("CapsuleShape2D_player")
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_bgm")
+autoplay = true
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="HealthContainer" type="HBoxContainer" parent="UI"]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 350.0
+offset_bottom = 60.0
+theme_override_constants/separation = 10
+
+[node name="HeartIcon" type="TextureRect" parent="UI/HealthContainer"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+texture = ExtResource("1_heart")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HealthProgressBar" type="ProgressBar" parent="UI/HealthContainer"]
+custom_minimum_size = Vector2(180, 24)
+layout_mode = 2
+size_flags_vertical = 4
+value = 100.0
+show_percentage = false
+
+[node name="HealthLabel" type="Label" parent="UI/HealthContainer"]
+layout_mode = 2
+text = "HP: 100 / 100"
+
+[node name="ControlsPanel" type="PanelContainer" parent="UI"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -45.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="ControlsLabel" type="Label" parent="UI/ControlsPanel"]
+layout_mode = 2
+text = "Controls: WASD/Arrows to Move | Space / Click to Attack Slime | Slimes drop Health Pickups (50% chance)"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[connection signal="body_entered" from="Items/SampleHealthPickup" to="Items/SampleHealthPickup" method="_on_body_entered"]
+[connection signal="body_entered" from="Enemies/Slime1/Hitbox" to="Enemies/Slime1" method="_on_hitbox_body_entered"]
+[connection signal="body_entered" from="Enemies/Slime2/Hitbox" to="Enemies/Slime2" method="_on_hitbox_body_entered"]
+[connection signal="body_entered" from="Enemies/Slime3/Hitbox" to="Enemies/Slime3" method="_on_hitbox_body_entered"]

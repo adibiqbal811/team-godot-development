@@ -1,16 +1,29 @@
-[gd_scene format=3 uid="uid://bll1u1mveyrlp"]
+[gd_scene load_steps=4 format=3 uid="uid://bll1u1mveyrlp"]
 
-[ext_resource type="Texture2D" uid="uid://853afchnnrd5" path="res://assets/Tiles/key.png" id="1_yk2u2"]
+[ext_resource type="Script" path="res://scripts/key.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://853afchnnrd5" path="res://assets/Tiles/key.png" id="2_yk2u2"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_htemk"]
-size = Vector2(232, 108)
+size = Vector2(240, 160)
 
-[node name="key" type="Area2D" unique_id=2029025822]
-scale = Vector2(0.2, 0.2)
+[node name="key" type="Area2D"]
+collision_layer = 4
+collision_mask = 1
+scale = Vector2(0.25, 0.25)
+script = ExtResource("1_script")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=798288516]
-texture = ExtResource("1_yk2u2")
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_yk2u2")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1924544364]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -15)
 shape = SubResource("RectangleShape2D_htemk")
+
+[node name="PromptLabel" type="Label" parent="."]
+offset_left = -160.0
+offset_top = -140.0
+offset_right = 160.0
+offset_bottom = -70.0
+theme_override_font_sizes/font_size = 36
+text = "[E] Ambil Kunci"
+horizontal_alignment = 1

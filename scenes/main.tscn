@@ -1,0 +1,815 @@
+[gd_scene load_steps=18 format=3 uid="uid://bv51r8q05g3m2"]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" uid="uid://daa25s5hdyw6c" path="res://scenes/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" uid="uid://bohe5hj3netyj" path="res://scenes/slime.tscn" id="3_slime"]
+[ext_resource type="AudioStream" uid="uid://bgm_loop_audio_01" path="res://assets/audio/background_music.wav" id="4_bgm"]
+[ext_resource type="Texture2D" uid="uid://heart_icon_tex_01" path="res://assets/Tiles/heart.png" id="5_heart"]
+[ext_resource type="Texture2D" uid="uid://853afchnnrd5" path="res://assets/Tiles/key.png" id="6_key_tex"]
+[ext_resource type="PackedScene" uid="uid://cmyf2btce5hgi" path="res://scenes/chest.tscn" id="7_chest"]
+[ext_resource type="Texture2D" uid="uid://ck8y6m1k2l3p" path="res://assets/Tiles/tile_0008.png" id="8_flag_red"]
+[ext_resource type="Texture2D" uid="uid://ck8y6m1k2l3q" path="res://assets/Tiles/tile_0009.png" id="9_flag_blue"]
+[ext_resource type="Texture2D" uid="uid://ck8y6m1k2l3r" path="res://assets/Tiles/tile_0030.png" id="10_snow_tree"]
+[ext_resource type="Texture2D" uid="uid://ck8y6m1k2l3s" path="res://assets/Tiles/tile_0057.png" id="11_rock"]
+[ext_resource type="Texture2D" uid="uid://ck8y6m1k2l3t" path="res://assets/Tiles/tile_0003.png" id="12_snow_track"]
+[ext_resource type="PackedScene" uid="uid://ggwgun23qyow" path="res://scenes/profile_ui.tscn" id="13_profile_ui"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_horiz"]
+size = Vector2(2440, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vert"]
+size = Vector2(40, 1640)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_tree"]
+radius = 20.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
+bg_color = Color(0.06, 0.09, 0.15, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.22, 0.74, 0.97, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+expand_margin_left = 12.0
+expand_margin_top = 6.0
+expand_margin_right = 12.0
+expand_margin_bottom = 6.0
+
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_main")
+
+[node name="SnowGround" type="ColorRect" parent="."]
+offset_right = 2400.0
+offset_bottom = 1600.0
+color = Color(0.92, 0.95, 0.97, 1)
+
+[node name="TracksContainer" type="Node2D" parent="."]
+
+[node name="Track_0" type="Sprite2D" parent="TracksContainer"]
+position = Vector2(500, 520)
+scale = Vector2(4, 4)
+texture = ExtResource("12_snow_track")
+
+[node name="Track_1" type="Sprite2D" parent="TracksContainer"]
+position = Vector2(700, 620)
+scale = Vector2(4, 4)
+texture = ExtResource("12_snow_track")
+
+[node name="Track_2" type="Sprite2D" parent="TracksContainer"]
+position = Vector2(900, 720)
+scale = Vector2(4, 4)
+texture = ExtResource("12_snow_track")
+
+[node name="Track_3" type="Sprite2D" parent="TracksContainer"]
+position = Vector2(1100, 820)
+scale = Vector2(4, 4)
+texture = ExtResource("12_snow_track")
+
+[node name="Track_4" type="Sprite2D" parent="TracksContainer"]
+position = Vector2(1300, 920)
+scale = Vector2(4, 4)
+texture = ExtResource("12_snow_track")
+
+[node name="Track_5" type="Sprite2D" parent="TracksContainer"]
+position = Vector2(1500, 820)
+scale = Vector2(4, 4)
+texture = ExtResource("12_snow_track")
+
+[node name="Track_6" type="Sprite2D" parent="TracksContainer"]
+position = Vector2(1700, 720)
+scale = Vector2(4, 4)
+texture = ExtResource("12_snow_track")
+
+[node name="Track_7" type="Sprite2D" parent="TracksContainer"]
+position = Vector2(1900, 620)
+scale = Vector2(4, 4)
+texture = ExtResource("12_snow_track")
+
+[node name="Track_8" type="Sprite2D" parent="TracksContainer"]
+position = Vector2(800, 1050)
+scale = Vector2(4, 4)
+texture = ExtResource("12_snow_track")
+
+[node name="Track_9" type="Sprite2D" parent="TracksContainer"]
+position = Vector2(1200, 1050)
+scale = Vector2(4, 4)
+texture = ExtResource("12_snow_track")
+
+[node name="Track_10" type="Sprite2D" parent="TracksContainer"]
+position = Vector2(1600, 1050)
+scale = Vector2(4, 4)
+texture = ExtResource("12_snow_track")
+
+[node name="FlagsContainer" type="Node2D" parent="."]
+
+[node name="Flag_0" type="Sprite2D" parent="FlagsContainer"]
+position = Vector2(1100, 260)
+scale = Vector2(4, 4)
+texture = ExtResource("8_flag_red")
+
+[node name="Flag_1" type="Sprite2D" parent="FlagsContainer"]
+position = Vector2(1300, 260)
+scale = Vector2(4, 4)
+texture = ExtResource("8_flag_red")
+
+[node name="Flag_2" type="Sprite2D" parent="FlagsContainer"]
+position = Vector2(1150, 220)
+scale = Vector2(4, 4)
+texture = ExtResource("9_flag_blue")
+
+[node name="Flag_3" type="Sprite2D" parent="FlagsContainer"]
+position = Vector2(1250, 220)
+scale = Vector2(4, 4)
+texture = ExtResource("9_flag_blue")
+
+[node name="Flag_4" type="Sprite2D" parent="FlagsContainer"]
+position = Vector2(450, 400)
+scale = Vector2(4, 4)
+texture = ExtResource("8_flag_red")
+
+[node name="Flag_5" type="Sprite2D" parent="FlagsContainer"]
+position = Vector2(850, 600)
+scale = Vector2(4, 4)
+texture = ExtResource("9_flag_blue")
+
+[node name="Flag_6" type="Sprite2D" parent="FlagsContainer"]
+position = Vector2(1500, 500)
+scale = Vector2(4, 4)
+texture = ExtResource("8_flag_red")
+
+[node name="Flag_7" type="Sprite2D" parent="FlagsContainer"]
+position = Vector2(1750, 800)
+scale = Vector2(4, 4)
+texture = ExtResource("9_flag_blue")
+
+[node name="Flag_8" type="Sprite2D" parent="FlagsContainer"]
+position = Vector2(600, 1100)
+scale = Vector2(4, 4)
+texture = ExtResource("8_flag_red")
+
+[node name="Flag_9" type="Sprite2D" parent="FlagsContainer"]
+position = Vector2(1350, 1250)
+scale = Vector2(4, 4)
+texture = ExtResource("9_flag_blue")
+
+[node name="RocksContainer" type="Node2D" parent="."]
+
+[node name="Rock_0" type="StaticBody2D" parent="RocksContainer"]
+position = Vector2(380, 280)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="RocksContainer/Rock_0"]
+scale = Vector2(4, 4)
+texture = ExtResource("11_rock")
+
+[node name="Col" type="CollisionShape2D" parent="RocksContainer/Rock_0"]
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Rock_1" type="StaticBody2D" parent="RocksContainer"]
+position = Vector2(880, 320)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="RocksContainer/Rock_1"]
+scale = Vector2(4, 4)
+texture = ExtResource("11_rock")
+
+[node name="Col" type="CollisionShape2D" parent="RocksContainer/Rock_1"]
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Rock_2" type="StaticBody2D" parent="RocksContainer"]
+position = Vector2(1480, 250)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="RocksContainer/Rock_2"]
+scale = Vector2(4, 4)
+texture = ExtResource("11_rock")
+
+[node name="Col" type="CollisionShape2D" parent="RocksContainer/Rock_2"]
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Rock_3" type="StaticBody2D" parent="RocksContainer"]
+position = Vector2(1820, 450)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="RocksContainer/Rock_3"]
+scale = Vector2(4, 4)
+texture = ExtResource("11_rock")
+
+[node name="Col" type="CollisionShape2D" parent="RocksContainer/Rock_3"]
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Rock_4" type="StaticBody2D" parent="RocksContainer"]
+position = Vector2(420, 750)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="RocksContainer/Rock_4"]
+scale = Vector2(4, 4)
+texture = ExtResource("11_rock")
+
+[node name="Col" type="CollisionShape2D" parent="RocksContainer/Rock_4"]
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Rock_5" type="StaticBody2D" parent="RocksContainer"]
+position = Vector2(1280, 780)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="RocksContainer/Rock_5"]
+scale = Vector2(4, 4)
+texture = ExtResource("11_rock")
+
+[node name="Col" type="CollisionShape2D" parent="RocksContainer/Rock_5"]
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Rock_6" type="StaticBody2D" parent="RocksContainer"]
+position = Vector2(1720, 950)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="RocksContainer/Rock_6"]
+scale = Vector2(4, 4)
+texture = ExtResource("11_rock")
+
+[node name="Col" type="CollisionShape2D" parent="RocksContainer/Rock_6"]
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Rock_7" type="StaticBody2D" parent="RocksContainer"]
+position = Vector2(620, 1350)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="RocksContainer/Rock_7"]
+scale = Vector2(4, 4)
+texture = ExtResource("11_rock")
+
+[node name="Col" type="CollisionShape2D" parent="RocksContainer/Rock_7"]
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Rock_8" type="StaticBody2D" parent="RocksContainer"]
+position = Vector2(1150, 1420)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="RocksContainer/Rock_8"]
+scale = Vector2(4, 4)
+texture = ExtResource("11_rock")
+
+[node name="Col" type="CollisionShape2D" parent="RocksContainer/Rock_8"]
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Rock_9" type="StaticBody2D" parent="RocksContainer"]
+position = Vector2(1980, 1350)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="RocksContainer/Rock_9"]
+scale = Vector2(4, 4)
+texture = ExtResource("11_rock")
+
+[node name="Col" type="CollisionShape2D" parent="RocksContainer/Rock_9"]
+shape = SubResource("CircleShape2D_tree")
+
+[node name="TreesContainer" type="Node2D" parent="."]
+
+[node name="Tree_0" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(250, 220)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_0"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_0"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_1" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(520, 180)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_1"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_1"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_2" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(800, 250)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_2"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_2"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_3" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(1600, 220)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_3"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_3"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_4" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(1950, 260)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_4"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_4"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_5" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(2200, 200)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_5"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_5"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_6" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(280, 600)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_6"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_6"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_7" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(750, 700)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_7"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_7"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_8" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(1100, 650)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_8"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_8"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_9" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(1650, 720)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_9"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_9"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_10" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(2100, 680)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_10"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_10"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_11" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(220, 1050)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_11"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_11"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_12" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(550, 1150)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_12"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_12"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_13" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(1050, 1100)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_13"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_13"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_14" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(1450, 1180)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_14"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_14"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_15" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(1900, 1120)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_15"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_15"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_16" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(2250, 1050)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_16"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_16"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_17" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(480, 1450)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_17"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_17"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_18" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(920, 1480)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_18"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_18"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_19" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(1380, 1450)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_19"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_19"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_20" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(1800, 1420)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_20"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_20"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Tree_21" type="StaticBody2D" parent="TreesContainer"]
+position = Vector2(2150, 1460)
+collision_layer = 4
+collision_mask = 3
+
+[node name="Sprite" type="Sprite2D" parent="TreesContainer/Tree_21"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("10_snow_tree")
+
+[node name="Col" type="CollisionShape2D" parent="TreesContainer/Tree_21"]
+position = Vector2(0, 20)
+shape = SubResource("CircleShape2D_tree")
+
+[node name="Borders" type="StaticBody2D" parent="."]
+collision_layer = 4
+collision_mask = 3
+
+[node name="BorderTop" type="CollisionShape2D" parent="Borders"]
+position = Vector2(1200, -20)
+shape = SubResource("RectangleShape2D_horiz")
+
+[node name="BorderBottom" type="CollisionShape2D" parent="Borders"]
+position = Vector2(1200, 1620)
+shape = SubResource("RectangleShape2D_horiz")
+
+[node name="BorderLeft" type="CollisionShape2D" parent="Borders"]
+position = Vector2(-20, 800)
+shape = SubResource("RectangleShape2D_vert")
+
+[node name="BorderRight" type="CollisionShape2D" parent="Borders"]
+position = Vector2(2420, 800)
+shape = SubResource("RectangleShape2D_vert")
+
+[node name="Items" type="Node2D" parent="." groups=["items"]]
+
+[node name="LockedChest" parent="." instance=ExtResource("7_chest")]
+position = Vector2(1200, 290)
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Slime_1" parent="Enemies" instance=ExtResource("3_slime")]
+position = Vector2(380, 420)
+
+[node name="Slime_2" parent="Enemies" instance=ExtResource("3_slime")]
+position = Vector2(650, 350)
+
+[node name="Slime_3" parent="Enemies" instance=ExtResource("3_slime")]
+position = Vector2(920, 480)
+
+[node name="Slime_4" parent="Enemies" instance=ExtResource("3_slime")]
+position = Vector2(1450, 420)
+
+[node name="Slime_5" parent="Enemies" instance=ExtResource("3_slime")]
+position = Vector2(1750, 380)
+
+[node name="Slime_6" parent="Enemies" instance=ExtResource("3_slime")]
+position = Vector2(320, 820)
+
+[node name="Slime_7" parent="Enemies" instance=ExtResource("3_slime")]
+position = Vector2(600, 950)
+
+[node name="Slime_8" parent="Enemies" instance=ExtResource("3_slime")]
+position = Vector2(950, 850)
+
+[node name="Slime_9" parent="Enemies" instance=ExtResource("3_slime")]
+position = Vector2(1400, 920)
+
+[node name="Slime_10" parent="Enemies" instance=ExtResource("3_slime")]
+position = Vector2(1850, 880)
+
+[node name="Slime_11" parent="Enemies" instance=ExtResource("3_slime")]
+position = Vector2(420, 1300)
+
+[node name="Slime_12" parent="Enemies" instance=ExtResource("3_slime")]
+position = Vector2(780, 1250)
+
+[node name="Slime_13" parent="Enemies" instance=ExtResource("3_slime")]
+position = Vector2(1200, 1350)
+
+[node name="Slime_14" parent="Enemies" instance=ExtResource("3_slime")]
+position = Vector2(1600, 1280)
+
+[node name="Slime_15" parent="Enemies" instance=ExtResource("3_slime")]
+position = Vector2(2050, 1220)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(1200, 600)
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_bgm")
+autoplay = true
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="HealthContainer" type="HBoxContainer" parent="UI"]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 350.0
+offset_bottom = 60.0
+theme_override_constants/separation = 10
+
+[node name="HeartIcon" type="TextureRect" parent="UI/HealthContainer"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+texture = ExtResource("5_heart")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HealthProgressBar" type="ProgressBar" parent="UI/HealthContainer"]
+custom_minimum_size = Vector2(180, 24)
+layout_mode = 2
+size_flags_vertical = 4
+value = 100.0
+show_percentage = false
+
+[node name="HealthLabel" type="Label" parent="UI/HealthContainer"]
+layout_mode = 2
+text = "HP: 100 / 100"
+
+[node name="KeyBadge" type="Label" parent="UI"]
+offset_left = 20.0
+offset_top = 65.0
+offset_right = 220.0
+offset_bottom = 95.0
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_font_sizes/font_size = 18
+text = "🔑 Kunci: DIMILIKI"
+
+[node name="StatsPanel" type="PanelContainer" parent="UI"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -400.0
+offset_top = 16.0
+offset_right = -130.0
+offset_bottom = 80.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_hud")
+
+[node name="StatsContainer" type="VBoxContainer" parent="UI/StatsPanel"]
+layout_mode = 2
+
+[node name="EnemiesRemainingLabel" type="Label" parent="UI/StatsPanel/StatsContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.15, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 17
+text = "👾 Slime Tersisa: 15 / 15"
+horizontal_alignment = 2
+
+[node name="StatsDetailLabel" type="Label" parent="UI/StatsPanel/StatsContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 0.95, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 13
+text = "Tebas: 0x (0 HP) | Tembak: 0x (0 HP)"
+horizontal_alignment = 2
+
+[node name="PauseButton" type="Button" parent="UI"]
+process_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -110.0
+offset_top = 18.0
+offset_right = -20.0
+offset_bottom = 54.0
+grow_horizontal = 0
+text = "⚙️ Pause"
+
+[node name="ControlsPanel" type="PanelContainer" parent="UI"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -42.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="ControlsLabel" type="Label" parent="UI/ControlsPanel"]
+layout_mode = 2
+text = "WASD: Jalan 8 Arah | Enter: Serang (Dekat=Tebas 25HP, Jauh=Tembak 10HP) | E: Ambil Kunci | Spasi (Tahan): Buka Peti | ESC: Pause"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BannerLabel" type="Label" parent="UI"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -350.0
+offset_top = -180.0
+offset_right = 350.0
+offset_bottom = -130.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 24
+text = "Pengumuman Game"
+horizontal_alignment = 1
+
+[node name="PauseOverlay" type="Control" parent="UI"]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Bg" type="ColorRect" parent="UI/PauseOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.75)
+
+[node name="Panel" type="PanelContainer" parent="UI/PauseOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -120.0
+offset_right = 150.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="UI/PauseOverlay/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 15
+alignment = 1
+
+[node name="Title" type="Label" parent="UI/PauseOverlay/Panel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "⏸️ PERMAINAN DIJEDA"
+horizontal_alignment = 1
+
+[node name="ResumeBtn" type="Button" parent="UI/PauseOverlay/Panel/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "Lanjutkan Permainan"
+
+[node name="RestartBtn" type="Button" parent="UI/PauseOverlay/Panel/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+text = "Mulai Ulang dari Awal"
+
+[node name="ProfileUI" parent="UI" instance=ExtResource("13_profile_ui")]
+visible = false

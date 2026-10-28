@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lembah Salju - Top-Down Adventure (15 Slime & Peti Misterius)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    body {
+      background-color: #1a2228;
+      color: #e2e8f0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    #game-container {
+      position: relative;
+      width: 1152px;
+      height: 648px;
+      background: #edf3f8;
+      box-shadow: 0 12px 45px rgba(0, 0, 0, 0.85);
+      border-radius: 8px;
+      overflow: hidden;
+      border: 3px solid #334155;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    #ui-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    /* HUD Top Left: Health & Key */
+    .hud-top-left {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .health-badge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(4px);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .heart-icon {
+      width: 28px;
+      height: 28px;
+      image-rendering: pixelated;
+    }
+    .health-bar-container {
+      width: 180px;
+      height: 18px;
+      background: #1e293b;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 2px solid #475569;
+    }
+    .health-bar-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #ef4444, #22c55e);
+      transition: width 0.15s ease-out;
+    }
+    .health-text {
+      font-weight: bold;
+      font-size: 15px;
+      color: #fff;
+      min-width: 85px;
+    }
+    .key-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(4px);
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: 1px solid #eab308;
+      color: #facc15;
+      font-weight: bold;
+      font-size: 14px;
+      width: fit-content;
+      display: none;
+    }
+    /* HUD Top Right: Slime Counter & Pause Button */
+    .hud-top-right {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: auto;
+    }
+    .stats-card {
+      background: #090d16;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.85);
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      text-align: right;
+      line-height: 1.5;
+    }
+    .stats-card-title {
+      font-weight: 800;
+      font-size: 16px;
+      color: #facc15;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+      letter-spacing: 0.3px;
+    }
+    .stats-card-detail {
+      color: #38bdf8;
+      font-weight: 700;
+      font-size: 13px;
+      margin-top: 3px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+    .btn-pause {
+      background: #0f172a;
+      color: #facc15;
+      border: 2px solid #facc15;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.7);
+      transition: all 0.15s ease;
+    }
+    .btn-pause:hover {
+      background: #1e293b;
+      transform: translateY(-1px);
+    }
+      color: #fff;
+      border: 1px solid #64748b;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-pause:hover {
+      background: #475569;
+    }
+    /* Interaction Prompts */
+    .interaction-prompt {
+      position: absolute;
+      top: 45%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(15, 23, 42, 0.95);
+      border: 2px solid #facc15;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: bold;
+      color: #fef08a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+      display: none;
+    }
+    .hold-bar-bg {
+      width: 220px;
+      height: 12px;
+      background: #334155;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid #64748b;
+    }
+    .hold-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: #22c55e;
+      transition: width 0.05s linear;
+    }
+    /* Banner Notifications */
+    .banner-notification {
+      position: absolute;
+      top: 15%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid #38bdf8;
+      padding: 10px 28px;
+      border-radius: 20px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #38bdf8;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
+      transition: opacity 0.4s ease;
+      display: none;
+    }
+    /* Controls Footer */
+    .controls-banner {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(4px);
+      padding: 8px 24px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      font-size: 13px;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .controls-banner span {
+      color: #facc15;
+      font-weight: bold;
+    }
+    /* Minimap */
+    .minimap-box {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      width: 140px;
+      height: 95px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    /* Pause Menu Overlay */
+    #pause-screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(4px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      pointer-events: auto;
+      z-index: 100;
+      display: none;
+    }
+    .menu-card {
+      background: #1e293b;
+      padding: 28px 36px;
+      border-radius: 12px;
+      border: 2px solid #475569;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.7);
+    }
+    .menu-card h2 {
+      color: #facc15;
+      font-size: 26px;
+    }
+    .btn-action {
+      width: 220px;
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: bold;
+      color: #fff;
+      background: #2563eb;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-action:hover {
+      background: #1d4ed8;
+    }
+    .btn-restart {
+      background: #dc2626;
+    }
+    .btn-restart:hover {
+      background: #b91c1c;
+    }
+    /* Victory / Profile UI Overlay */
+    #victory-screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(15, 23, 42, 0.94);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      pointer-events: auto;
+      z-index: 120;
+      display: none;
+    }
+    #victory-screen h1 {
+      font-size: 28px;
+      color: #facc15;
+      text-shadow: 0 2px 10px rgba(250, 204, 21, 0.4);
+    }
+    .cards-row {
+      display: flex;
+      gap: 22px;
+      margin: 6px 0;
+    }
+    .card-item {
+      width: 210px;
+      height: 270px;
+      background: #1e293b;
+      border-radius: 10px;
+      border: 2px solid #facc15;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform: translateY(40px) scale(0.8);
+      opacity: 0;
+      transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+    }
+    .card-item.show {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    .card-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .stats-summary-card {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 12px 24px;
+      text-align: center;
+      max-width: 780px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .praise-text {
+      color: #fde047;
+      font-weight: bold;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="game-container">
+    <canvas id="gameCanvas" width="1152" height="648"></canvas>
+
+    <div id="ui-layer">
+      <!-- Top Left: HP & Key -->
+      <div class="hud-top-left">
+        <div class="health-badge">
+          <img id="hud-heart-img" class="heart-icon" alt="HP">
+          <div class="health-bar-container">
+            <div id="health-fill" class="health-bar-fill"></div>
+          </div>
+          <div id="health-label" class="health-text">HP: 100 / 100</div>
+        </div>
+        <div id="key-badge" class="key-badge">🔑 Kunci Peti Dimiliki!</div>
+      </div>
+
+      <!-- Top Right: Slime Counter & Pause Button -->
+      <div class="hud-top-right">
+        <div class="stats-card">
+          <div class="stats-card-title">👾 Slime Tersisa: <span id="slime-remaining">15</span> / 15</div>
+          <div id="live-attack-stats" class="stats-card-detail">Tebas: 0x | Tembak: 0x</div>
+        </div>
+        <button id="btn-pause-toggle" class="btn-pause">⚙️ Pause</button>
+      </div>
+
+      <!-- Minimap -->
+      <canvas id="minimapCanvas" class="minimap-box" width="140" height="95"></canvas>
+
+      <!-- Center Banner Notification -->
+      <div id="banner-notification" class="banner-notification">Pengumuman</div>
+
+      <!-- Interaction Prompt (E / Space Hold) -->
+      <div id="interaction-prompt" class="interaction-prompt">
+        <div id="prompt-text">[E] Ambil Kunci</div>
+        <div id="hold-bar-container" class="hold-bar-bg" style="display: none;">
+          <div id="hold-bar-fill" class="hold-bar-fill"></div>
+        </div>
+      </div>
+
+      <!-- Controls Banner -->
+      <div class="controls-banner">
+        <span>WASD:</span> Jalan 8 Arah &nbsp;|&nbsp; <span>Enter:</span> Serang (Dekat=Tebas 25HP, Jauh=Tembak 10HP) &nbsp;|&nbsp; <span>E:</span> Ambil Kunci &nbsp;|&nbsp; <span>Spasi (Tahan):</span> Buka Peti
+      </div>
+
+      <!-- Pause Menu -->
+      <div id="pause-screen">
+        <div class="menu-card">
+          <h2>⏸️ Permainan Dijeda</h2>
+          <p style="color: #94a3b8; font-size: 14px;">Tekan ESC untuk kembali ke petualangan</p>
+          <button id="btn-resume" class="btn-action">Lanjutkan</button>
+          <button id="btn-restart-game" class="btn-action btn-restart">Mulai Ulang dari Awal</button>
+          <button id="btn-audio-toggle" class="btn-action" style="background: #475569;">🔊 Audio: ON</button>
+        </div>
+      </div>
+
+      <!-- Victory Screen (Peti Terbuka & Profil Kartu Tim) -->
+      <div id="victory-screen">
+        <h1>🎉 PETI RAHASIA BERHASIL DIBUKA! 🎉</h1>
+        <div class="cards-row">
+          <div id="card-manager" class="card-item">
+            <img src="assets/ui/card_manager.jpeg" alt="Project Manager">
+          </div>
+          <div id="card-programmer" class="card-item">
+            <img src="assets/ui/card_progammer.jpeg" alt="Programmer">
+          </div>
+          <div id="card-artist" class="card-item">
+            <img src="assets/ui/card_artist.jpeg" alt="Artist">
+          </div>
+        </div>
+        <div class="stats-summary-card">
+          <div class="praise-text">🏆 SELAMAT & APRESIASI TERTINGGI DARI TIM PENGEMBANG!</div>
+          <p style="color: #cbd5e1; margin-bottom: 8px;">
+            Anda telah berhasil menumpas seluruh 15 Slime di Lembah Salju, merebut kunci rahasia, dan membuka Peti Tim Pengembang!
+          </p>
+          <div id="final-stats-text" style="font-size: 13px; color: #94a3b8; line-height: 1.5;"></div>
+        </div>
+        <button id="btn-victory-restart" class="btn-action" style="margin-top: 6px;">Main Lagi</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // --- Embedded Base64 Pixel Assets ---
+    const PLAYER_STAND_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAABGdBTUEAALGPC/xhBQAAACRQTFRFAAAA4Zpl/udh/q40AMb0i5u098KCwMvc7vj+AJrc0XbQPyYxDovVRQAAAAF0Uk5TAEDm2GYAAAB8SURBVAjXY2Bg4N69ewMDCOwGAhDNvXvmTLAQ95aZM70hjI4OMGP3jkSx7t0gJdu2ZWcDFe3etSotbdXq3Qy7V1WtnLV8FYgRtXLWUhBjR3uLRwVQNfeOztk7Z3RvAOqK3L17KlAX99bi3bvNo0EiIAbIst1KG7iVdjMAABWMPUy1Z6crAAAAAElFTkSuQmCC";
+    const PLAYER_WALK_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAAGXRFWHRTb2Z0d2FyZQB3d3cuaW5rc2NhcGUub3Jnm+48GgAAACVQTFRFAAAA4Zpl/udh/q40AMb0i5u098KCwMvc7vj+AJrc0XbQz/Z1PyYx2fN0VAAAAAF0Uk5TAEDm2GYAAAB9SURBVAjXY2Bg4N69ewMDCOwGAhDNvXvmTLAQ95aZM70hjI4OMGP3jkSx7t0gJdu2ZWcDFe3etSotbdXq3Qy7V1WtnLV8FYgRtXLWUhBjR3uLRwVQNfeOztk7Z3RvAOqK3L17KlAX99bi3bvNo0EiIAbIst1KG7iVdjMAABWMPUy1Z6crAAAAAElFTkSuQmCC";
+    const SLIME_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQBAMAAADt3eJSAAAABGdBTUEAALGPC/xhBQAAABhQTFRFAAAA6EU3JitE////WmmIi5u0wMvcPyYxe/OtkAAAAAF0Uk5TAEDm2GYAAABkSURBVAjXJc2xDYAwDARAd96ABdiAHQILJE6NhJ02BYnX5x2+OlsvPRE5QggHOuBvTle8vORUfiALoqIeXdluRduHmGl1VOTYtQROsyegp+iCTbNmgA90AfZRZ4tZXsAqx93pAzqoKpe5ZpJCAAAAAElFTkSuQmCC";
+    const HEART_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAYklEQVR4nGNgGDQglEfyPwyTIgdX8ETL7v//nYfBNLJCmBwMYxiCrBlmAEwhumashqDbTgivF9PCbgCxmsk2AKYZwwBiDMGrmZAhRGnGZQhJmrEZQrJmdEPI0oxsCNma6QoAvxbpWfU4Bd8AAAAASUVORK5CYII=";
+    const TREE_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAoCAYAAACfKfiZAAAA90lEQVR4nO3XPQrCQBCG4RzEyhR2Fh5ASB/BO1jrDVIItp7FY3gsZYXAajK/O19EYmCqFO+zC0k2VfWL12K3fFAzWfR8vwwGhuGi1IQgpBVz0972ZbvhDffxfFwI76qpMQE8q+fipl2wxqWwGaGNW8Jp1t3mNSEAb1wESNtfEs4BJAIdF3dhDBAZNgEQYTUAGRcByLAKoEWUxMVHERE2vYgQYRPgExEZN32QosKmeI6IBqjj0btQfCzzQsJOyB4E7GjOYSb5SdmuavKvKE26Dwn38evp8DbHthkMDDFvwFicAkAQ8wZQcQ4QivgDvgrg4hIA+lKKup5lcezVuuTB0gAAAABJRU5ErkJggg==";
+    const FLAG_RED_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZUlEQVR4nGNgGDQglEeUPzJNkux3j8v//zffBhMDsUFmYhhDMQTDmIYYm5BhkjTDDcAwBA9D8CgGhmG4YgQ3DI9mRBiGZwhOD0A1o7nhfwxDSM8QA/CG4Y7q79///88whmIKDAAAgD78YdG9oG4AAAAASUVORK5CYII=";
+    const FLAG_BLUE_SRC = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAZUlEQVR4nGNgGDQglEeUPzJNkux3j8v//zffBhMDsUFmYhhDMQTDmIYYm5BhkjTDDcAwBA9D8CgGhmG4YgQ3DI9mRBiGZwhOD0A1o7nhfwxDSM8QA/CG4Y7q79///88whmIKDAAAgD78YdG9oG4AAAAASUVORK5CYII=";
+
+    document.getElementById('hud-heart-img').src = HEART_SRC;
+
+    function createImg(src) {
+      const img = new Image();
+      img.src = src;
+      return img;
+    }
+    const playerStandImg = createImg(PLAYER_STAND_SRC);
+    const playerWalkImg = createImg(PLAYER_WALK_SRC);
+    const slimeImg = createImg(SLIME_SRC);
+    const heartImg = createImg(HEART_SRC);
+    const treeImg = createImg(TREE_SRC);
+    const flagRedImg = createImg(FLAG_RED_SRC);
+    const chestImg = createImg("assets/Tiles/chest.png");
+    const keyImg = createImg("assets/Tiles/key.png");
+
+    // --- Web Audio Synthesizer ---
+    class AudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.isMuted = false;
+        this.bgmGain = null;
+        this.isPlayingBgm = false;
+        this.bgmTimer = null;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioContext();
+          this.bgmGain = this.ctx.createGain();
+          this.bgmGain.gain.value = 0.2;
+          this.bgmGain.connect(this.ctx.destination);
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+      }
+      startBGM() {
+        if (this.isPlayingBgm || this.isMuted) return;
+        this.init();
+        this.isPlayingBgm = true;
+
+        const chords = [
+          { root: 261.63, arp: [523.25, 659.25, 783.99, 1046.50] },
+          { root: 196.00, arp: [392.00, 493.88, 587.33, 783.99] },
+          { root: 220.00, arp: [440.00, 523.25, 659.25, 880.00] },
+          { root: 174.61, arp: [349.23, 436.04, 523.25, 698.46] }
+        ];
+
+        let step = 0;
+        const tick = () => {
+          if (!this.isPlayingBgm || this.isMuted) return;
+          const { root, arp } = chords[step % chords.length];
+          const now = this.ctx.currentTime;
+
+          // Bass
+          for (let b = 0; b < 8; b++) {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(root / 2, now + b * 0.25);
+            gain.gain.setValueAtTime(0.18, now + b * 0.25);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + b * 0.25 + 0.22);
+            osc.connect(gain);
+            gain.connect(this.bgmGain);
+            osc.start(now + b * 0.25);
+            osc.stop(now + b * 0.25 + 0.24);
+          }
+
+          // Chime melody
+          for (let a = 0; a < 16; a++) {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(arp[a % arp.length], now + a * 0.125);
+            gain.gain.setValueAtTime(0.07, now + a * 0.125);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + a * 0.125 + 0.11);
+            osc.connect(gain);
+            gain.connect(this.bgmGain);
+            osc.start(now + a * 0.125);
+            osc.stop(now + a * 0.125 + 0.12);
+          }
+          step++;
+        };
+
+        tick();
+        this.bgmTimer = setInterval(tick, 2000);
+      }
+      stopBGM() {
+        this.isPlayingBgm = false;
+        if (this.bgmTimer) clearInterval(this.bgmTimer);
+      }
+      playSlash() {
+        if (this.isMuted) return;
+        this.init();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(450, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(120, this.ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.12);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.13);
+      }
+      playShoot() {
+        if (this.isMuted) return;
+        this.init();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(700, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(160, this.ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.15);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.16);
+      }
+      playPickup() {
+        if (this.isMuted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.07);
+          gain.gain.setValueAtTime(0.25, now + i * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.2);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.07);
+          osc.stop(now + i * 0.07 + 0.22);
+        });
+      }
+      playChestOpen() {
+        if (this.isMuted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.50, 1318.5, 1567.9, 2093.0].forEach((f, i) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + i * 0.09);
+          gain.gain.setValueAtTime(0.3, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.35);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + i * 0.09 + 0.4);
+        });
+      }
+      playHit() {
+        if (this.isMuted) return;
+        this.init();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(140, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(50, this.ctx.currentTime + 0.1);
+        gain.gain.setValueAtTime(0.22, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.11);
+      }
+    }
+
+    const audio = new AudioEngine();
+
+    // --- World Dimensions ---
+    const WORLD_WIDTH = 2400;
+    const WORLD_HEIGHT = 1600;
+
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    const minimapCanvas = document.getElementById('minimapCanvas');
+    const mctx = minimapCanvas.getContext('2d');
+
+    const camera = { x: 0, y: 0 };
+    let isPaused = false;
+
+    // --- Input Listener ---
+    const keys = {};
+    window.addEventListener('keydown', e => {
+      keys[e.code] = true;
+      if (e.code === 'Escape') {
+        togglePause();
+      }
+      if (e.code === 'Enter') {
+        playerAttack();
+        e.preventDefault();
+      }
+      if (e.code === 'KeyE') {
+        tryPickupKey();
+      }
+    });
+    window.addEventListener('keyup', e => {
+      keys[e.code] = false;
+    });
+
+    // Floating text popups
+    const floatingTexts = [];
+    function addPopup(text, x, y, color = '#fde047') {
+      floatingTexts.push({ text, x, y, color, life: 1.0, vy: -32 });
+    }
+
+    function showBanner(text) {
+      const banner = document.getElementById('banner-notification');
+      banner.innerText = text;
+      banner.style.display = 'block';
+      banner.style.opacity = '1';
+      setTimeout(() => {
+        banner.style.opacity = '0';
+        setTimeout(() => { banner.style.display = 'none'; }, 400);
+      }, 3500);
+    }
+
+    // --- Game Entities ---
+    const snowTrees = [
+      { x: 250, y: 220 }, { x: 520, y: 180 }, { x: 800, y: 250 }, { x: 1600, y: 220 }, { x: 1950, y: 260 },
+      { x: 280, y: 600 }, { x: 750, y: 700 }, { x: 1100, y: 650 }, { x: 1650, y: 720 }, { x: 2100, y: 680 },
+      { x: 220, y: 1050 }, { x: 550, y: 1150 }, { x: 1050, y: 1100 }, { x: 1450, y: 1180 }, { x: 1900, y: 1120 },
+      { x: 480, y: 1450 }, { x: 920, y: 1480 }, { x: 1380, y: 1450 }, { x: 1800, y: 1420 }, { x: 2150, y: 1460 }
+    ];
+
+    const flags = [
+      { x: 1100, y: 260 }, { x: 1300, y: 260 },
+      { x: 1150, y: 220 }, { x: 1250, y: 220 },
+      { x: 450, y: 400 }, { x: 850, y: 600 },
+      { x: 1500, y: 500 }, { x: 1750, y: 800 }
+    ];
+
+    // --- Projectile (Snowball/Bullet) ---
+    class Projectile {
+      constructor(x, y, dir) {
+        this.x = x;
+        this.y = y;
+        this.dir = dir;
+        this.speed = 620;
+        this.radius = 8;
+        this.damage = 10;
+        this.life = 1.2;
+        this.isDead = false;
+      }
+      update(dt) {
+        this.x += this.dir.x * this.speed * dt;
+        this.y += this.dir.y * this.speed * dt;
+        this.life -= dt;
+        if (this.life <= 0) this.isDead = true;
+
+        // Check collision with slimes
+        for (const slime of slimes) {
+          if (!slime.isDead) {
+            const d = Math.hypot(this.x - slime.x, this.y - slime.y);
+            if (d < slime.radius + this.radius) {
+              slime.takeDamage(this.damage, 'tembak');
+              this.isDead = true;
+              break;
+            }
+          }
+        }
+      }
+      draw(ctx) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#bae6fd';
+        ctx.shadowColor = '#38bdf8';
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // --- Slime Enemy (15 Slimes, 100 HP, Radar Aggro) ---
+    class SlimeEnemy {
+      constructor(x, y, id) {
+        this.x = x;
+        this.y = y;
+        this.id = id;
+        this.maxHealth = 100;
+        this.health = 100;
+        this.speed = 65;
+        this.attackDamage = 10; // 10 HP per hit on player
+        this.aggroRadius = 290;
+        this.radius = 24;
+        this.isDead = false;
+        this.deathAlpha = 1.0;
+        this.flashTimer = 0;
+        this.facingLeft = false;
+        this.canAttack = true;
+        this.wanderDir = { x: 0, y: 0 };
+        this.wanderTimer = 0;
+      }
+      takeDamage(amount, source) {
+        if (this.isDead) return;
+        this.health -= amount;
+        this.flashTimer = 0.15;
+        audio.playHit();
+
+        if (source === 'tebas') {
+          gameStats.slashDamage += amount;
+          addPopup(`-25 HP (Tebas!)`, this.x, this.y - 30, '#ef4444');
+        } else {
+          gameStats.shootDamage += amount;
+          addPopup(`-10 HP (Tembak!)`, this.x, this.y - 30, '#38bdf8');
+        }
+        updateHud();
+
+        if (this.health <= 0) {
+          this.health = 0;
+          this.die();
+        }
+      }
+      die() {
+        if (this.isDead) return;
+        this.isDead = true;
+        remainingSlimes--;
+        updateHud();
+
+        // 9. Slime yang dikalahkan terakhir kali (ke-15) mengeluarkan item kunci!
+        if (remainingSlimes === 0) {
+          spawnKey(this.x, this.y);
+          showBanner("🔑 SLIME TERAKHIR KALAH! Kunci telah dijatuhkan!");
+        } else {
+          // 40% chance drop heart
+          if (Math.random() < 0.4) {
+            pickups.push({ x: this.x, y: this.y, bob: 0, isFree: false });
+          }
+        }
+      }
+      update(dt, player) {
+        if (this.isDead) {
+          this.deathAlpha -= dt * 3.5;
+          return;
+        }
+
+        const dist = Math.hypot(player.x - this.x, player.y - this.y);
+        let mx = 0; let my = 0;
+
+        // 8. Radar aggro: otomatis mendekati dan menyerang saat dalam radar
+        if (dist <= this.aggroRadius) {
+          mx = (player.x - this.x) / dist;
+          my = (player.y - this.y) / dist;
+        } else {
+          this.wanderTimer -= dt;
+          if (this.wanderTimer <= 0) {
+            this.wanderTimer = 1.5 + Math.random() * 2.0;
+            const a = Math.random() * Math.PI * 2;
+            this.wanderDir = (Math.random() < 0.3) ? { x: 0, y: 0 } : { x: Math.cos(a), y: Math.sin(a) };
+          }
+          mx = this.wanderDir.x;
+          my = this.wanderDir.y;
+        }
+
+        this.x += mx * this.speed * dt;
+        this.y += my * this.speed * dt;
+        if (mx < 0) this.facingLeft = true;
+        else if (mx > 0) this.facingLeft = false;
+
+        // Attack player (10 HP)
+        if (this.canAttack && dist < this.radius + player.radius) {
+          player.takeDamage(this.attackDamage);
+          this.canAttack = false;
+          setTimeout(() => { this.canAttack = true; }, 1000);
+        }
+
+        if (this.flashTimer > 0) this.flashTimer -= dt;
+      }
+      draw(ctx) {
+        if (this.deathAlpha <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, this.deathAlpha);
+        ctx.translate(this.x, this.y);
+        if (this.facingLeft) ctx.scale(-1, 1);
+
+        const size = 64; // 16x * 4
+        if (this.flashTimer > 0) ctx.filter = 'brightness(2.2) drop-shadow(0 0 8px red)';
+        ctx.drawImage(slimeImg, -size / 2, -size / 2, size, size);
+        ctx.restore();
+
+        // Mini HP Bar over head (100 HP)
+        if (!this.isDead) {
+          ctx.save();
+          ctx.fillStyle = '#334155';
+          ctx.fillRect(this.x - 24, this.y - 36, 48, 6);
+          ctx.fillStyle = '#22c55e';
+          const pct = Math.max(0, this.health / this.maxHealth);
+          ctx.fillRect(this.x - 24, this.y - 36, 48 * pct, 6);
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(this.x - 24, this.y - 36, 48, 6);
+          ctx.restore();
+        }
+      }
+    }
+
+    // --- Player (8-way WASD, 100 HP, Walk animation, Attack) ---
+    class Player {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        this.maxHealth = 100;
+        this.health = 100;
+        this.speed = 210;
+        this.radius = 20;
+        this.hasKey = false;
+        this.facing = { x: 0, y: 1 };
+        this.facingLeft = false;
+        this.flashTimer = 0;
+        this.walkTimer = 0;
+        this.frameToggle = false;
+      }
+      heal(amount) {
+        this.health = Math.min(this.maxHealth, this.health + amount);
+        updateHud();
+      }
+      takeDamage(amount) {
+        if (this.health <= 0) return;
+        this.health -= amount;
+        gameStats.damageTaken += amount;
+        this.flashTimer = 0.2;
+        audio.playHit();
+        addPopup(`-${amount} HP`, this.x, this.y - 30, '#ef4444');
+        updateHud();
+
+        // 9. Jika karakter kalah maka game mulai dari awal
+        if (this.health <= 0) {
+          this.health = 0;
+          showBanner("💀 Karakter Gugur! Game Mulai dari Awal...");
+          setTimeout(() => {
+            resetGame();
+          }, 1800);
+        }
+      }
+      update(dt) {
+        if (this.health <= 0) return;
+
+        // 1. WASD 8 Directions
+        let vx = 0; let vy = 0;
+        if (keys['KeyW']) vy -= 1;
+        if (keys['KeyS']) vy += 1;
+        if (keys['KeyA']) vx -= 1;
+        if (keys['KeyD']) vx += 1;
+
+        if (vx !== 0 && vy !== 0) { vx *= 0.7071; vy *= 0.7071; }
+
+        this.x += vx * this.speed * dt;
+        this.y += vy * this.speed * dt;
+
+        // Clamp inside snow world
+        this.x = Math.max(40, Math.min(WORLD_WIDTH - 40, this.x));
+        this.y = Math.max(40, Math.min(WORLD_HEIGHT - 40, this.y));
+
+        if (vx !== 0 || vy !== 0) {
+          this.facing = { x: vx, y: vy };
+          this.walkTimer += dt;
+          if (this.walkTimer >= 0.15) {
+            this.walkTimer = 0;
+            this.frameToggle = !this.frameToggle;
+          }
+        } else {
+          this.frameToggle = false;
+        }
+
+        if (vx < 0) this.facingLeft = true;
+        else if (vx > 0) this.facingLeft = false;
+
+        if (this.flashTimer > 0) this.flashTimer -= dt;
+      }
+      draw(ctx) {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        if (this.facingLeft) ctx.scale(-1, 1);
+
+        const size = 64;
+        const currentImg = this.frameToggle ? playerWalkImg : playerStandImg;
+        if (this.flashTimer > 0) ctx.filter = 'brightness(2.2) drop-shadow(0 0 8px red)';
+        ctx.drawImage(currentImg, -size / 2, -size / 2 - (this.frameToggle ? 3 : 0), size, size);
+        ctx.restore();
+      }
+    }
+
+    // --- Locked Chest Entity ---
+    const chest = {
+      x: 1200,
+      y: 290,
+      radius: 45,
+      isOpened: false,
+      holdTimer: 0,
+      holdDuration: 1.5,
+      draw(ctx) {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.drawImage(chestImg, -45, -35, 90, 70);
+        ctx.restore();
+      }
+    };
+
+    let droppedKey = null;
+    function spawnKey(x, y) {
+      droppedKey = { x, y, radius: 30 };
+    }
+
+    // --- Game State & Instances ---
+    let player;
+    let slimes = [];
+    let projectiles = [];
+    let pickups = [];
+    let slashEffect = null;
+    let remainingSlimes = 15;
+
+    const gameStats = {
+      slashCount: 0,
+      slashDamage: 0,
+      shootCount: 0,
+      shootDamage: 0,
+      damageTaken: 0
+    };
+
+    function resetGame() {
+      player = new Player(1200, 600);
+      droppedKey = null;
+      projectiles = [];
+      pickups = [];
+      slashEffect = null;
+      chest.isOpened = false;
+      chest.holdTimer = 0;
+      remainingSlimes = 15;
+
+      gameStats.slashCount = 0;
+      gameStats.slashDamage = 0;
+      gameStats.shootCount = 0;
+      gameStats.shootDamage = 0;
+      gameStats.damageTaken = 0;
+
+      // 7. Spawn 15 Slimes at diverse locations
+      const slimeSpawns = [
+        [380, 420], [650, 350], [920, 480], [1450, 420], [1750, 380],
+        [320, 820], [600, 950], [950, 850], [1400, 920], [1850, 880],
+        [420, 1300], [780, 1250], [1200, 1350], [1600, 1280], [2050, 1220]
+      ];
+
+      slimes = slimeSpawns.map(([sx, sy], i) => new SlimeEnemy(sx, sy, i + 1));
+
+      document.getElementById('key-badge').style.display = 'none';
+      document.getElementById('victory-screen').style.display = 'none';
+      document.getElementById('pause-screen').style.display = 'none';
+      isPaused = false;
+
+      updateHud();
+      showBanner("❄️ Selamat Datang di Lembah Salju! Tumpas 15 Slime untuk Mengambil Kunci!");
+    }
+
+    // --- 6. Enter Key Attack: Slash if Near (25HP), Shoot if Far (10HP) ---
+    function playerAttack() {
+      if (!player || player.health <= 0 || isPaused) return;
+
+      // Find nearest living slime
+      let nearest = null;
+      let minDist = 999999;
+      for (const slime of slimes) {
+        if (!slime.isDead) {
+          const d = Math.hypot(slime.x - player.x, slime.y - player.y);
+          if (d < minDist) {
+            minDist = d;
+            nearest = slime;
+          }
+        }
+      }
+
+      // Check distance: <= 100px = Menebas, > 100px = Menembak
+      if (nearest && minDist <= 100) {
+        // Menebas (25 HP damage)
+        gameStats.slashCount++;
+        audio.playSlash();
+        nearest.takeDamage(25, 'tebas');
+        slashEffect = { x: player.x, y: player.y, targetX: nearest.x, targetY: nearest.y, life: 0.15 };
+      } else {
+        // Menembak (10 HP damage projectile)
+        gameStats.shootCount++;
+        audio.playShoot();
+        let dir = player.facing;
+        if (nearest) {
+          const d = Math.hypot(nearest.x - player.x, nearest.y - player.y);
+          dir = { x: (nearest.x - player.x) / d, y: (nearest.y - player.y) / d };
+        }
+        projectiles.push(new Projectile(player.x, player.y, dir));
+      }
+      updateHud();
+    }
+
+    // --- 10. Key Pickup with E ---
+    function tryPickupKey() {
+      if (!droppedKey || !player || player.hasKey) return;
+      const d = Math.hypot(droppedKey.x - player.x, droppedKey.y - player.y);
+      if (d <= 75) {
+        player.hasKey = true;
+        droppedKey = null;
+        audio.playPickup();
+        document.getElementById('key-badge').style.display = 'flex';
+        showBanner("🔑 KUNCI DIAMBIL! Bawa kunci ke Peti Rahasia!");
+        addPopup("Kunci Diperoleh!", player.x, player.y - 35, '#facc15');
+      }
+    }
+
+    // --- 12. Chest Hold Space Mechanism ---
+    function updateChestInteraction(dt) {
+      const prompt = document.getElementById('interaction-prompt');
+      const ptext = document.getElementById('prompt-text');
+      const holdContainer = document.getElementById('hold-bar-container');
+      const holdFill = document.getElementById('hold-bar-fill');
+
+      if (!player || chest.isOpened) {
+        prompt.style.display = 'none';
+        return;
+      }
+
+      const d = Math.hypot(chest.x - player.x, chest.y - player.y);
+      if (d <= 95) {
+        prompt.style.display = 'flex';
+        if (!player.hasKey) {
+          ptext.innerText = "🔒 Peti Terkunci! Butuh Kunci dari Slime Terakhir.";
+          holdContainer.style.display = 'none';
+        } else {
+          ptext.innerText = "Tahan [SPASI] untuk Membuka Peti";
+          holdContainer.style.display = 'block';
+
+          if (keys['Space']) {
+            chest.holdTimer += dt;
+            const pct = Math.min(100, (chest.holdTimer / chest.holdDuration) * 100);
+            holdFill.style.width = pct + '%';
+            if (chest.holdTimer >= chest.holdDuration) {
+              openChestSuccess();
+            }
+          } else {
+            chest.holdTimer = Math.max(0, chest.holdTimer - dt * 2.5);
+            holdFill.style.width = ((chest.holdTimer / chest.holdDuration) * 100) + '%';
+          }
+        }
+      } else {
+        prompt.style.display = 'none';
+        chest.holdTimer = 0;
+      }
+    }
+
+    // --- 13, 14, 15. Chest Opened & Cards Animation ---
+    function openChestSuccess() {
+      chest.isOpened = true;
+      audio.playChestOpen();
+
+      // Show Victory & Cards
+      const vScreen = document.getElementById('victory-screen');
+      vScreen.style.display = 'flex';
+
+      // 14. Animasi kartu profil
+      const cards = [
+        document.getElementById('card-manager'),
+        document.getElementById('card-programmer'),
+        document.getElementById('card-artist')
+      ];
+      cards.forEach((c, idx) => {
+        c.classList.remove('show');
+        setTimeout(() => { c.classList.add('show'); }, 250 + idx * 280);
+      });
+
+      // 15. Data Statistik
+      document.getElementById('final-stats-text').innerHTML = `
+        ⚔️ <b>Serangan Tebasan:</b> ${gameStats.slashCount} kali (Damage: ${gameStats.slashDamage} HP)<br>
+        🏹 <b>Serangan Menembak:</b> ${gameStats.shootCount} kali (Damage: ${gameStats.shootDamage} HP)<br>
+        💔 <b>Total Darah Karakter Berkurang:</b> ${gameStats.damageTaken} HP<br>
+        👾 <b>Slime Berhasil Ditumpas:</b> 15 / 15 Slime
+      `;
+    }
+
+    function updateHud() {
+      if (!player) return;
+      const pct = Math.max(0, Math.min(100, (player.health / player.maxHealth) * 100));
+      document.getElementById('health-fill').style.width = pct + '%';
+      document.getElementById('health-label').innerText = `HP: ${player.health} / ${player.maxHealth}`;
+      document.getElementById('slime-remaining').innerText = remainingSlimes;
+      document.getElementById('live-attack-stats').innerText =
+        `Tebas: ${gameStats.slashCount}x (${gameStats.slashDamage}HP) | Tembak: ${gameStats.shootCount}x (${gameStats.shootDamage}HP)`;
+    }
+
+    function togglePause() {
+      isPaused = !isPaused;
+      document.getElementById('pause-screen').style.display = isPaused ? 'flex' : 'none';
+    }
+
+    // --- Main Game Loop ---
+    let lastTime = performance.now();
+    function gameLoop(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.1);
+      lastTime = now;
+
+      if (!isPaused && player) {
+        player.update(dt);
+        projectiles.forEach(p => p.update(dt));
+        projectiles = projectiles.filter(p => !p.isDead);
+
+        slimes.forEach(s => s.update(dt, player));
+        slimes = slimes.filter(s => s.deathAlpha > 0);
+
+        // Heart pickups
+        pickups.forEach(p => {
+          p.bob += dt * 4;
+          const d = Math.hypot(p.x - player.x, p.y - player.y);
+          if (d < 36 && !p.isFree) {
+            p.isFree = true;
+            player.heal(20);
+            audio.playPickup();
+            addPopup("+20 HP", p.x, p.y - 20, '#22c55e');
+          }
+        });
+        pickups = pickups.filter(p => !p.isFree);
+
+        updateChestInteraction(dt);
+
+        // Camera follow
+        const targetCamX = player.x - canvas.width / 2;
+        const targetCamY = player.y - canvas.height / 2;
+        camera.x += (targetCamX - camera.x) * 0.12;
+        camera.y += (targetCamY - camera.y) * 0.12;
+        camera.x = Math.max(0, Math.min(WORLD_WIDTH - canvas.width, camera.x));
+        camera.y = Math.max(0, Math.min(WORLD_HEIGHT - canvas.height, camera.y));
+      }
+
+      // --- RENDER ---
+      ctx.save();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
+
+      // 4. Petak-petak salju ground
+      ctx.fillStyle = '#edf3f8';
+      ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+
+      // Subtle snow tile grid & tracks
+      ctx.strokeStyle = '#dbeafe';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < WORLD_WIDTH; x += 64) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_HEIGHT); ctx.stroke();
+      }
+      for (let y = 0; y < WORLD_HEIGHT; y += 64) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_WIDTH, y); ctx.stroke();
+      }
+
+      // Flags
+      flags.forEach(f => {
+        ctx.drawImage(flagRedImg, f.x - 16, f.y - 16, 32, 32);
+      });
+
+      // Snow Trees
+      snowTrees.forEach(t => {
+        ctx.drawImage(treeImg, t.x - 45, t.y - 65, 90, 110);
+      });
+
+      // Chest
+      chest.draw(ctx);
+
+      // Dropped Key
+      if (droppedKey) {
+        ctx.save();
+        ctx.translate(droppedKey.x, droppedKey.y);
+        ctx.drawImage(keyImg, -28, -28, 56, 56);
+        ctx.restore();
+      }
+
+      // Heart Pickups
+      pickups.forEach(p => {
+        ctx.drawImage(heartImg, p.x - 20, p.y - 20 + Math.sin(p.bob) * 4, 40, 40);
+      });
+
+      // Slimes
+      slimes.forEach(s => s.draw(ctx));
+
+      // Projectiles
+      projectiles.forEach(p => p.draw(ctx));
+
+      // Player
+      if (player && player.health > 0) {
+        player.draw(ctx);
+      }
+
+      // Slash visual effect
+      if (slashEffect) {
+        slashEffect.life -= dt;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(slashEffect.targetX, slashEffect.targetY, 38, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(239, 68, 68, ${slashEffect.life / 0.15})`;
+        ctx.lineWidth = 6;
+        ctx.stroke();
+        ctx.restore();
+        if (slashEffect.life <= 0) slashEffect = null;
+      }
+
+      // Floating Texts
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.life -= dt;
+        ft.y += ft.vy * dt;
+        ctx.save();
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillStyle = ft.color;
+        ctx.globalAlpha = Math.max(0, ft.life);
+        ctx.fillText(ft.text, ft.x - 20, ft.y);
+        ctx.restore();
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+      }
+
+      ctx.restore();
+
+      // --- MINIMAP ---
+      mctx.fillStyle = '#0f172a';
+      mctx.fillRect(0, 0, minimapCanvas.width, minimapCanvas.height);
+      const sx = minimapCanvas.width / WORLD_WIDTH;
+      const sy = minimapCanvas.height / WORLD_HEIGHT;
+
+      // Chest on minimap
+      mctx.fillStyle = '#facc15';
+      mctx.fillRect(chest.x * sx - 3, chest.y * sy - 3, 6, 6);
+
+      // Slimes on minimap
+      mctx.fillStyle = '#22c55e';
+      slimes.forEach(s => {
+        if (!s.isDead) mctx.fillRect(s.x * sx - 2, s.y * sy - 2, 4, 4);
+      });
+
+      // Key on minimap
+      if (droppedKey) {
+        mctx.fillStyle = '#f59e0b';
+        mctx.fillRect(droppedKey.x * sx - 3, droppedKey.y * sy - 3, 6, 6);
+      }
+
+      // Player on minimap
+      if (player) {
+        mctx.fillStyle = '#38bdf8';
+        mctx.beginPath();
+        mctx.arc(player.x * sx, player.y * sy, 3, 0, Math.PI * 2);
+        mctx.fill();
+      }
+
+      // Camera box
+      mctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+      mctx.lineWidth = 1;
+      mctx.strokeRect(camera.x * sx, camera.y * sy, canvas.width * sx, canvas.height * sy);
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    // --- Buttons Wiring ---
+    document.getElementById('btn-pause-toggle').addEventListener('click', togglePause);
+    document.getElementById('btn-resume').addEventListener('click', togglePause);
+    document.getElementById('btn-restart-game').addEventListener('click', () => { resetGame(); });
+    document.getElementById('btn-victory-restart').addEventListener('click', () => { resetGame(); });
+
+    document.getElementById('btn-audio-toggle').addEventListener('click', () => {
+      audio.isMuted = !audio.isMuted;
+      const btn = document.getElementById('btn-audio-toggle');
+      if (audio.isMuted) {
+        audio.stopBGM();
+        btn.innerText = '🔇 Audio: OFF';
+      } else {
+        audio.startBGM();
+        btn.innerText = '🔊 Audio: ON';
+      }
+    });
+
+    // Start game & audio on user click
+    window.addEventListener('click', () => {
+      audio.init();
+      audio.startBGM();
+    }, { once: true });
+
+    resetGame();
+    requestAnimationFrame(gameLoop);
+  </script>
+</body>
+</html>

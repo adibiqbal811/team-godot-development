@@ -1,16 +1,29 @@
-[gd_scene format=3 uid="uid://daa25s5hdyw6c"]
+[gd_scene load_steps=4 format=3 uid="uid://daa25s5hdyw6c"]
 
-[ext_resource type="Texture2D" uid="uid://ckp8hjw1r36ua" path="res://assets/Tiles/tile_0082.png" id="1_3vyb7"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://ckp8hjw1r36ua" path="res://assets/Tiles/tile_0082.png" id="2_3vyb7"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_htemk"]
 radius = 7.75
 height = 22.0
 
-[node name="player" type="CharacterBody2D" unique_id=322743167]
+[node name="player" type="CharacterBody2D" groups=["player"] unique_id=322743167]
+collision_mask = 7
 scale = Vector2(4, 4)
+script = ExtResource("1_script")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1009764626]
-texture = ExtResource("1_3vyb7")
+texture = ExtResource("2_3vyb7")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2015174036]
 shape = SubResource("CapsuleShape2D_htemk")
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="."]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+limit_left = 0
+limit_top = 0
+limit_right = 2400
+limit_bottom = 1600

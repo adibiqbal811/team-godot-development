@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3 uid="uid://enemy_patrol_slime_01"]
+
+[ext_resource type="Script" path="res://scripts/enemy_patrol.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cq548jj61lk1w" path="res://assets/Tiles/tile_0078.png" id="2_tex"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_body"]
+radius = 7.0
+height = 14.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hitbox"]
+radius = 8.5
+
+[node name="EnemyPatrol" type="CharacterBody2D" groups=["enemies"]]
+collision_layer = 2
+collision_mask = 7
+scale = Vector2(4, 4)
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CapsuleShape2D_body")
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 2
+collision_mask = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("CircleShape2D_hitbox")
+
+[connection signal="body_entered" from="Hitbox" to="." method="_on_hitbox_body_entered"]
